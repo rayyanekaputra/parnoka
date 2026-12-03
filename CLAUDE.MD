@@ -290,6 +290,7 @@ saved to reports/
 - `--mask` must cover EVERYTHING the run outputs: terminal (live view, rows, info box, `-v`), `--json`, and the saved `reports/` files. a new output path must go through redact too, with a test proving no raw ip gets out.
 - anything recorded for public use (demo gif, screenshots, readme, issues, test fixtures from a real run) MUST use `--mask`. `docs/demo.tape` runs `parnoka --mask`; never remove it. never commit a real ip of the user's anywhere. tests use fake or documentation ips (`1.2.3.4`, `2001:db8::/32`, `192.0.2.0/24`).
 - if you are unsure whether something should be masked: ask the user. do not guess.
+- `tests/test_no_real_ips.py` fails on any public ip in `src/ tests/ docs/` or top-level docs that isn't allowlisted. NEVER silence it by allowlisting an ip from a real run: replace the ip with a placeholder instead.
 
 ## read-only rule (hard)
 - parnoka **never changes** network, dns, browser or system settings. it reads files, runs read-only commands (`resolvectl status`, `nmcli dev show`), and makes outbound lookups.
