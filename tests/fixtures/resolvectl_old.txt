@@ -1,0 +1,16 @@
+Global
+       LLMNR setting: yes
+MulticastDNS setting: no
+  DNSOverTLS setting: no
+      DNSSEC setting: allow-downgrade
+    DNSSEC supported: yes
+
+Link 2 (eth0)
+      Current Scopes: DNS
+DefaultRoute setting: yes
+       Default Route: yes
+  DNSOverTLS setting: opportunistic
+      DNSSEC setting: allow-downgrade
+    DNSSEC supported: yes
+  Current DNS Server: 9.9.9.9
+         DNS Servers: 9.9.9.9

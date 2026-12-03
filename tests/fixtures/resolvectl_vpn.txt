@@ -1,0 +1,16 @@
+Global
+         Protocols: -LLMNR -mDNS DNSOverTLS=opportunistic DNSSEC=allow-downgrade/supported
+  resolv.conf mode: stub
+
+Link 3 (wlan0)
+    Current Scopes: DNS
+         Protocols: -DefaultRoute -LLMNR -mDNS +DNSOverTLS DNSSEC=allow-downgrade/supported
+       DNS Servers: 192.168.1.1
+                    abcd::1
+
+Link 9 (tun0)
+    Current Scopes: DNS
+         Protocols: +DefaultRoute -LLMNR -mDNS +DNSOverTLS DNSSEC=allow-downgrade/supported
+Current DNS Server: 10.8.0.1
+       DNS Servers: 10.8.0.1
+                    fd00::53

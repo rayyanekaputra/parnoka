@@ -1,0 +1,4 @@
+enp3s0:ethernet:connected:INDIHOME
+wlan0:wifi:connected:cafe\:wifi
+docker0:bridge:unmanaged:
+lo:loopback:connected (externally):lo
