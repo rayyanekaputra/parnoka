@@ -1,0 +1,5 @@
+[{"ip":"1.2.3.4","country_name":"Indonesia","asn":"AS7713 PT Telekomunikasi Indonesia","org":"PT Telekomunikasi Indonesia","type":"ip"},
+ {"ip":"5.6.7.8","country_name":"Indonesia","asn":"AS7713 PT Telekomunikasi Indonesia","org":"PT Telekomunikasi Indonesia","type":"dns"},
+ {"ip":"5.6.7.9","country_name":"Indonesia","asn":"AS7713 PT Telekomunikasi Indonesia","org":"PT Telekomunikasi Indonesia","type":"dns"},
+ {"ip":"5.6.7.9","country_name":"Indonesia","asn":"AS7713 PT Telekomunikasi Indonesia","org":"PT Telekomunikasi Indonesia","type":"dns"},
+ {"ip":"DNS is not leaking.","type":"conclusion"}]
