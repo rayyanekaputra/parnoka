@@ -4,7 +4,7 @@ Output docs/demo.gif
 Set Shell "bash"
 Set FontSize 14
 Set Width 1400
-Set Height 920
+Set Height 600
 Set Padding 20
 Set Theme "Dracula"
 Set TypingSpeed 40ms
@@ -16,7 +16,7 @@ Type "uv sync -q && clear" Enter
 Sleep 2s
 Show
 
-Type "uv run parnoka --no-save"
+Type "uv run parnoka"
 Sleep 400ms
 Enter
 Sleep 9s

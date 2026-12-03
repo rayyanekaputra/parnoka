@@ -12,6 +12,8 @@
 
 "parno ka", makassar for "i'm scared".
 
+![parnoka demo](docs/demo.gif)
+
 a cli that audits your own privacy exposure on linux (ubuntu, debian, mint): network stack, dns leaks, public ip / ipv6 leaks, browser fingerprint. it only reads. it never changes your settings.
 
 ## install
