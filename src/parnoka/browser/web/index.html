@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>parnoka</title>
+<style>
+  body { background:#111; color:#ddd; font:16px/1.5 monospace; display:grid; place-items:center; min-height:90vh; }
+  #s { color:#e5c07b; }
+  .ok { color:#98c379 !important; }
+</style>
+</head>
+<body>
+<main>
+  <p>parnoka is checking&hellip; <span id="s">running</span></p>
+  <p style="color:#777">results go back to your terminal only. you can close this tab when it says done.</p>
+</main>
+<script>
+const CFG = /*PARNOKA_CONFIG*/null;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function dnsBurst() {
+  if (!CFG.dns_id) return Promise.resolve();
+  for (let i = 1; i <= 10; i++) {
+    const img = new Image();
+    img.src = `https://${i}.${CFG.dns_id}.bash.ws/?r=${Math.random()}`;
+  }
+  return sleep(3000);
+}
+
+async function webrtc() {
+  const ips = new Set(), mdns = new Set();
+  if (!window.RTCPeerConnection) return { supported: false, candidates: [] };
+  try {
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: CFG.stun }] });
+    pc.createDataChannel("p");
+    pc.onicecandidate = e => {
+      if (!e.candidate || !e.candidate.candidate) return;
+      const parts = e.candidate.candidate.split(" ");
+      const addr = parts[4], typ = parts[7];
+      if (!addr) return;
+      if (addr.endsWith(".local")) mdns.add(addr);
+      else ips.add(JSON.stringify({ ip: addr, type: typ }));
+    };
+    await pc.setLocalDescription(await pc.createOffer());
+    await sleep(4000);
+    pc.close();
+  } catch (e) {
+    return { supported: false, candidates: [], error: String(e) };
+  }
+  return { supported: true, candidates: [...ips].map(JSON.parse), mdns: mdns.size };
+}
+
+function hash(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(16);
+}
+
+function canvasHash() {
+  try {
+    const c = document.createElement("canvas"); c.width = 240; c.height = 60;
+    const x = c.getContext("2d");
+    x.textBaseline = "top"; x.font = "16px Arial"; x.fillStyle = "#f60"; x.fillRect(10, 10, 100, 30);
+    x.fillStyle = "#069"; x.fillText("parno ka 😱 <canvas>", 4, 20);
+    const a = c.toDataURL(), b = c.toDataURL();
+    return a === b && a.length > 100 ? hash(a) : null;  // randomized per read = protected
+  } catch (e) { return null; }
+}
+
+function webgl() {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl");
+    if (!gl) return null;
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  } catch (e) { return null; }
+}
+
+const FONTS = ["Arial","Arial Black","Calibri","Cambria","Comic Sans MS","Consolas","Courier New",
+  "DejaVu Sans","DejaVu Serif","DejaVu Sans Mono","Liberation Sans","Liberation Serif","Liberation Mono",
+  "Noto Sans","Noto Serif","Noto Sans Mono","Ubuntu","Ubuntu Mono","Cantarell","Droid Sans","Fira Sans",
+  "Fira Code","Fira Mono","Hack","Inconsolata","JetBrains Mono","Source Code Pro","Source Sans Pro",
+  "Roboto","Roboto Mono","Open Sans","Lato","Montserrat","Oswald","Raleway","Georgia","Garamond",
+  "Helvetica","Impact","Lucida Console","Palatino","Segoe UI","Tahoma","Times New Roman","Trebuchet MS",
+  "Verdana","Webdings","Wingdings","Futura","Gill Sans","Optima","Menlo","Monaco","Symbola",
+  "Noto Color Emoji","Noto Sans CJK JP","WenQuanYi Micro Hei","FreeSans","FreeSerif","FreeMono",
+  "Nimbus Sans","Nimbus Roman","URW Gothic","C059","P052","Z003","TeX Gyre Heros","Linux Libertine",
+  "Linux Biolinum","Terminus","IBM Plex Sans","IBM Plex Mono","Iosevka","Cascadia Code","Overpass",
+  "Manjari","Lohit Devanagari","Kacst One","Padauk","Abyssinica SIL","Courier 10 Pitch","MathJax_Main"];
+
+function fonts() {
+  const x = document.createElement("canvas").getContext("2d");
+  const t = "mmmmmmmmmmlli10OQ@#";
+  const base = ["monospace","serif","sans-serif"].map(b => { x.font = `72px ${b}`; return x.measureText(t).width; });
+  return FONTS.filter(f => ["monospace","serif","sans-serif"].some((b, i) => {
+    x.font = `72px "${f}", ${b}`; return x.measureText(t).width !== base[i];
+  }));
+}
+
+async function main() {
+  const s = document.getElementById("s");
+  const dns = dnsBurst();
+  const rtc = await webrtc();
+  await dns;
+  const fp = {
+    ua: navigator.userAgent,
+    platform: navigator.platform,
+    languages: navigator.languages || [navigator.language],
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    screen: `${screen.width}x${screen.height}x${screen.colorDepth}@${devicePixelRatio}`,
+    cores: navigator.hardwareConcurrency || null,
+    memory: navigator.deviceMemory || null,
+    canvas: canvasHash(),
+    webgl: webgl(),
+    fonts: fonts(),
+  };
+  try {
+    await fetch(`/result?t=${CFG.token}`, { method: "POST", body: JSON.stringify({ webrtc: rtc, fingerprint: fp }) });
+    s.textContent = "done. you can close this tab."; s.className = "ok";
+  } catch (e) { s.textContent = "couldn't reach parnoka (terminal closed?)"; }
+}
+main();
+</script>
+</body>
+</html>
