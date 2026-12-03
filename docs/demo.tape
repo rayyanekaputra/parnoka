@@ -16,7 +16,7 @@ Type "uv sync -q && clear" Enter
 Sleep 2s
 Show
 
-Type "uv run parnoka"
+Type "uv run parnoka --mask"
 Sleep 400ms
 Enter
 Sleep 9s

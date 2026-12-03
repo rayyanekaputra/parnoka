@@ -2,7 +2,6 @@
 
 from parnoka.dns.bashws import Resolver
 from parnoka.dns.classify import expected_asns, provider
-from parnoka.ip.checks import mask
 from parnoka.ip.lookup import IpInfo
 from parnoka.report.finding import Finding, Severity
 
@@ -15,7 +14,7 @@ STRICT_DOT = (
 def summarize(resolvers: list[Resolver]) -> str:
     first = resolvers[0]
     extra = f" (+{len(resolvers) - 1} more)" if len(resolvers) > 1 else ""
-    return f"{mask(first.ip)} · {first.as_label}{extra}"
+    return f"{first.ip} · {first.as_label}{extra}"
 
 
 def os_dns_finding(

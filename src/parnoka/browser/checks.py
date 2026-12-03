@@ -7,7 +7,6 @@ from parnoka.browser.prefs import DohPref
 from parnoka.dns.bashws import Resolver
 from parnoka.dns.checks import summarize
 from parnoka.dns.classify import is_private, provider
-from parnoka.ip.checks import mask
 from parnoka.ip.lookup import IpInfo
 from parnoka.report.finding import Finding, Severity
 
@@ -103,7 +102,7 @@ def webrtc_finding(rtc: dict, v4: IpInfo | None, vpn: bool, browser: str) -> Fin
         ip = sorted(real)[0]
         return Finding(
             "webrtc",
-            f"{mask(ip)} visible, not your vpn ip",
+            f"{ip} visible, not your vpn ip",
             Severity.LEAK,
             cause="sites can ask webrtc for your addresses. it reports an ip that "
             "isn't your vpn exit, so your real address leaks past the vpn.",
@@ -114,7 +113,7 @@ def webrtc_finding(rtc: dict, v4: IpInfo | None, vpn: bool, browser: str) -> Fin
     if local:
         return Finding(
             "webrtc",
-            f"local ip visible ({mask(sorted(local)[0])})",
+            f"local ip visible ({sorted(local)[0]})",
             Severity.TIP,
             cause="webrtc hands your lan address to any site that asks. not a leak "
             "of your identity, but one more fingerprinting signal.",

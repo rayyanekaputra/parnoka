@@ -31,7 +31,7 @@ uv run parnoka stack        # who manages your network
 uv run parnoka breach       # check a password against hibp
 ```
 
-flags: `--json`, `--offline`, `--no-save`, `-v`
+flags: `--json`, `--offline`, `--no-save`, `-v`, `--mask` (hide ip addresses, for demos and screenshots)
 
 results are saved to `reports/` (local only, gitignored). fixes are in `reports/your_system_settings.parnoka`.
 

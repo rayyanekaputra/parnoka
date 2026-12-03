@@ -1,7 +1,7 @@
 import httpx
 
 from parnoka.ip import lookup, route
-from parnoka.ip.checks import Network, ip_findings, mask
+from parnoka.ip.checks import Network, ip_findings
 from parnoka.ip.lookup import IpInfo, parse_asn, parse_ipapi, short_org
 from parnoka.report.finding import Severity
 
@@ -72,10 +72,6 @@ def net(**kw):
         connection="cafe",
     )
     return Network(**{**base, **kw})
-
-
-def test_mask():
-    assert mask("1.2.3.4") == "125.x.x.x" and mask("2001:db8::1") == "2001:x:x::x"
 
 
 def test_no_vpn_no_v6():

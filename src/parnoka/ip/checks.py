@@ -18,16 +18,10 @@ class Network:
     connection: str | None = None  # nmcli connection behind the v6 default route
 
 
-def mask(ip: str) -> str:
-    if ":" in ip:
-        return ip.split(":")[0] + ":x:x::x"
-    return ip.split(".")[0] + ".x.x.x"
-
-
 def v4_finding(net: Network) -> Finding:
     if net.v4 is None:
         return Finding("ip v4", "lookup failed (offline or rate limited)", Severity.SKIPPED)
-    title = f"{mask(net.v4.ip)} via {net.v4.as_label}"
+    title = f"{net.v4.ip} via {net.v4.as_label}"
     if net.vpn:
         return Finding("ip v4", f"{title} (vpn {net.v4_iface})", Severity.SAFE)
     where = f" ({net.v4.city})" if net.v4.city else ""
@@ -45,7 +39,7 @@ def v6_finding(net: Network) -> Finding:
     if net.v6_addr is None:
         return Finding("ip v6", "no ipv6 connectivity", Severity.SAFE)
     label = net.v6.as_label if net.v6 else "unknown network"
-    title = f"{mask(net.v6_addr)} via {label}"
+    title = f"{net.v6_addr} via {label}"
     same_as_v4 = net.v4 and net.v6 and net.v4.asn and net.v4.asn == net.v6.asn
     if net.vpn and not (net.v6_tunneled or same_as_v4):
         conn = net.connection or "<connection>"

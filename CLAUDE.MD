@@ -283,6 +283,14 @@ saved to reports/
 ## privacy stance
 - the tool must not phone home or upload anything. results are saved locally to `reports/` by default (see saved reports), nowhere else. say clearly which third parties each check contacts (bash.ws, ip api).
 
+## ip masking rule (STRICT, non-negotiable)
+- **default output shows full, real ip addresses.** the user runs parnoka on their own machine to see their own exposure. masking by default hides the exact thing they need to check.
+- masking happens ONLY behind the `--mask` flag, and ONLY in `src/parnoka/report/redact.py`. never mask inside a check, a parser, a `Finding` builder, or a renderer.
+- NEVER reintroduce a `mask()` call in `ip/`, `dns/`, `browser/` or any check. NEVER make masking the default. NEVER add masking as a "privacy improvement" without the user explicitly asking.
+- `--mask` must cover EVERYTHING the run outputs: terminal (live view, rows, info box, `-v`), `--json`, and the saved `reports/` files. a new output path must go through redact too, with a test proving no raw ip gets out.
+- anything recorded for public use (demo gif, screenshots, readme, issues, test fixtures from a real run) MUST use `--mask`. `docs/demo.tape` runs `parnoka --mask`; never remove it. never commit a real ip of the user's anywhere. tests use fake or documentation ips (`1.2.3.4`, `2001:db8::/32`, `192.0.2.0/24`).
+- if you are unsure whether something should be masked: ask the user. do not guess.
+
 ## read-only rule (hard)
 - parnoka **never changes** network, dns, browser or system settings. it reads files, runs read-only commands (`resolvectl status`, `nmcli dev show`), and makes outbound lookups.
 - fixes are printed suggestions for the user to run. no auto-fix in the current plan (see backlog).

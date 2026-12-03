@@ -1,6 +1,7 @@
 """typer app. collects findings via run.audit, hands them to report/."""
 
 import getpass
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from parnoka import net
 from parnoka.breach import hibp
 from parnoka.report import render
 from parnoka.report import text as rt
+from parnoka.report.redact import RedactingFile, redact, redact_finding
 from parnoka.run import Options, audit, contacts_for
 from parnoka.stack import view
 from parnoka.stack.detect import gather
@@ -48,18 +50,21 @@ def main(
     ),
     browser_name: str = typer.Option("default", "--browser-name", hidden=True),
     verbose: bool = typer.Option(False, "-v", "--verbose", help="show resolvers and stack detail"),
+    mask: bool = typer.Option(False, "--mask", help="hide ip addresses (demos, screenshots)"),
 ) -> None:
     if ctx.invoked_subcommand is not None:
         return
-    console = Console(highlight=False)
+    console = Console(highlight=False, file=RedactingFile(sys.stdout) if mask else None)
     interactive = console.is_terminal and not json_out
     opts = Options(offline=offline, browser=browser_name if browser else None, banner=True)
     if not interactive and not json_out:
         console.print(rt.contacts(contacts_for(opts)))  # before any request
         console.print()
     a = audit(console, opts, live=interactive)
+    findings = [redact_finding(f) for f in a.findings] if mask else a.findings
     if json_out:
-        print(render.to_json(a.findings, a.contacts))
+        out = render.to_json(findings, a.contacts)
+        print(redact(out) if mask else out)
     else:
         if not interactive:
             render.print_rows(console, a.findings)
@@ -77,7 +82,7 @@ def main(
         if hint:
             console.print(hint)
     if not no_save:
-        render.save(a.findings, a.contacts, a.mode, REPORTS_DIR, datetime.now())
+        render.save(findings, a.contacts, a.mode, REPORTS_DIR, datetime.now())
         if not json_out:
             console.print("saved to reports/", style="dim")
 
